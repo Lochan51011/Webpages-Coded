@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body background style="background-color: #f8ffcb; font-family: Times New Roman, sans-serif; text-align: center; padding: 20px;">
+  <h1 style="text-align: center; font-family: 'Times New Roman', sans-serif; color: #ff5c47ab;">Song Battle</h1>
+  <input type="text" id="song1Input" style="background-color: lightblue; margin: 10px;" placeholder="Enter Song 1">
+  <input type="text" id="song1albumInput" style="background-color: lightgreen; margin: 10px;" placeholder="Enter Song 1 Album">
+  <input type="text" id="song1artistInput" style="background-color: lightgray; margin: 10px;" placeholder="Enter Song 1 Artist">
+  <input type="number" id="song1ratingInput" style="background-color: lightgray; margin: 10px;" placeholder="Enter Song 1 Rating" min="0" max="10">
+  <input type="text" id="song2Input" style="background-color: lightgreen; margin: 10px;" placeholder="Enter Song 2">
+  <input type="text" id="song2albumInput" style="background-color: lightgray; margin: 10px;" placeholder="Enter Song 2 Album">
+  <input type="text" id="song2artistInput" style="background-color: lightgray; margin: 10px;" placeholder="Enter Song 2 Artist">
+  <input type="number" id="song2ratingInput" style="background-color: lightyellow; margin: 10px;" placeholder="Enter Song 2 Rating" min="0" max="10">
+  <input type="text" id="winnerInput" style="background-color: lightpink; margin: 10px;" placeholder="Enter Winner">
+    <button id="addbattleBtn" style="background-color: lightcoral; margin: 10px;">Add Battle</button>
+    <div id="BattleList" style="margin: 20px;"></div>
+</body>
+<script>
+let battles = JSON.parse(localStorage.getItem("battles")) || [];
+let song1Input = document.getElementById("song1Input");
+let song1albumInput = document.getElementById("song1albumInput");
+let song1artistInput = document.getElementById("song1artistInput");
+let song1ratingInput = document.getElementById("song1ratingInput");
+let song2Input = document.getElementById("song2Input");
+let song2albumInput = document.getElementById("song2albumInput");
+let song2artistInput = document.getElementById("song2artistInput");
+let song2ratingInput = document.getElementById("song2ratingInput");
+let winnerInput = document.getElementById("winnerInput");
+let addbattleBtn = document.getElementById("addbattleBtn");
+let BattleList = document.getElementById("BattleList");
+function displayBattles() {
+    BattleList.innerHTML = "";
+    for (let i = 0; i < battles.length; i++){
+        BattleList.innerHTML += "<br>" + "Song: "+ battles[i].song1 + ","
+        BattleList.innerHTML += " Album: " + battles[i].song1album + ","
+        BattleList.innerHTML += " Artist: " + battles[i].song1artist + ","
+        BattleList.innerHTML += " Rating: " + battles[i].song1rating + "."
+        BattleList.innerHTML += " vs " + "Song: " + battles[i].song2 + ","
+        BattleList.innerHTML += " Album: " + battles[i].song2album + ","
+        BattleList.innerHTML += " Artist: " + battles[i].song2artist + ","
+        BattleList.innerHTML += " Rating: " + battles[i].song2rating + "." 
+        BattleList.innerHTML += " Winner: " + battles[i].winner + " 🏆 ";
+        BattleList.innerHTML += '<button onclick="deleteBattle(' + i + ')">Delete</button><br>';
+    }
+}
+displayBattles();
+addbattleBtn.onclick = function (){
+    battles.push({
+        song1 : song1Input.value, 
+        song1album : song1albumInput.value,
+        song1artist : song1artistInput.value,
+        song1rating : Number(song1ratingInput.value)       ,
+        song2 : song2Input.value,
+        song2album : song2albumInput.value,
+        song2artist : song2artistInput.value,
+        song2rating : Number(song2ratingInput.value),
+        winner : winnerInput.value
+    });
+    localStorage.setItem("battles", JSON.stringify(battles));
+    displayBattles();
+}
+function deleteBattle(index) {
+    battles.splice(index, 1);
+    localStorage.setItem("battles", JSON.stringify(battles));
+    displayBattles();
+}
+</script> 
+</html> 
