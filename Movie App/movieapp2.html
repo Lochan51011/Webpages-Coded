@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body style="background-color: #c52424; font-family: Arial, sans-serif; text-align: center; padding: 20px;">
+ <h1>Movie App</h1>
+ <input type="text" id="movieInput" placeholder="Enter a movie!">
+ <button id="searchBtn">Search Movie</button>
+ <div id="movieInfo"></div>
+ <div id="searchHistory"></div>
+</body>
+<script>
+    let searchHistory = JSON.parse(localStorage.getItem('searchHistory')) || [];
+    let searchHistoryDiv = document.getElementById('searchHistory');
+    let button = document.getElementById('searchBtn');
+    let movieInput = document.getElementById('movieInput');
+    let movieInfo = document.getElementById('movieInfo');
+    let apiKey = '87793197';
+    button.onclick = function () {
+        getMovie();
+};
+movieInput.addEventListener('keypress', function (event) {
+    if (event.key === 'Enter') {
+        getMovie();
+    }
+});    
+    function getMovie() {
+        let url = `https://www.omdbapi.com/?t=${movieInput.value}&apikey=${apiKey}`;
+        fetch(url)
+        .then(response => response.json())
+        .then(data => {
+
+    displayMovie(data);
+
+    if (data.Response === "True") {
+
+        if (
+    searchHistory.length === 0 ||
+    searchHistory[searchHistory.length - 1].Title !== data.Title
+) {
+    searchHistory.push(data);
+}
+
+        if (searchHistory.length > 10) {
+            searchHistory.shift();
+        }
+        localStorage.setItem(
+            "searchHistory",
+            JSON.stringify(searchHistory)
+        );
+
+        displaySearchHistory();
+    }
+
+})
+        .catch(error => {
+            console.error(error);
+            movieInfo.innerHTML = `
+                <p>⚠️ Unable to fetch movie data. Please try again later.</p>
+            `;
+        }); 
+    }   
+ 
+    displayMovie = (data) => {
+        if (data.Response === "False") {
+            movieInfo.innerHTML = `<p>Movie not found</p>`;
+        } else {
+            movieInfo.innerHTML = `
+                <h2>${data.Title}</h2>
+                <p><strong>Year:</strong> ${data.Year}</p>
+                <p><strong>Rated:</strong> ${data.Rated}</p>
+                <p><strong>Released:</strong> ${data.Released}</p>
+                <p><strong>Runtime:</strong> ${data.Runtime}</p>
+                <p><strong>Genre:</strong> ${data.Genre}</p>
+                <p><strong>Director:</strong> ${data.Director}</p>
+                <p><strong>Writer:</strong> ${data.Writer}</p>
+                <p><strong>Actors:</strong> ${data.Actors}</p>
+                <p><strong>Plot:</strong> ${data.Plot}</p>
+                <p><strong>Language:</strong> ${data.Language}</p>
+                <p><strong>Country:</strong> ${data.Country}</p>
+                <p><strong>IMDB Rating:</strong> ${data.imdbRating}</p>
+                <p><strong>Poster:</strong></p> ${data.Poster !== "N/A" ? `<img src="${data.Poster}" alt="${data.Title} Poster">` : `<p>No poster available</p>`}
+            `;
+        }
+    }
+    displaySearchHistory = () => {
+        let historyHTML = '<h2>Search History</h2>';
+        if (searchHistory.length === 0) {
+            historyHTML += '<p>No search history available.</p>';
+        } else {
+            historyHTML += '<ul>';
+            for (let i = searchHistory.length - 1; i >= 0; i--) {
+                const movie = searchHistory[i];
+                historyHTML += `<li> 
+                    <span onclick="getMovieFromHistory(${i})">${movie.Title}
+                     (${movie.Year})  (${movie.Rated})  (${movie.imdbRating})</span>
+                    <button onclick= "deleteMovie(${i})">Delete</button>
+                </li>`;
+            }
+            historyHTML += '</ul>';
+            }
+        searchHistoryDiv.innerHTML = historyHTML;
+        }
+    function getMovieFromHistory(index) {
+             movieInput.value = searchHistory[index].Title;
+                displayMovie(searchHistory[index]);
+        }
+    function deleteMovie(index) {
+        searchHistory.splice(index, 1);
+        localStorage.setItem('searchHistory', JSON.stringify(searchHistory));
+        displaySearchHistory();
+    }
+    displaySearchHistory();
+    
+</script>
+</html>
