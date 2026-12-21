@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body style ="background-color: #f9cbff; font-family: Times New Roman, sans-serif; text-align: center; padding: 20px;">
+ <h1 style="text-align: center; font-family: 'Times New Roman', sans-serif; color: #ff5c47ab;">Player Ratings</h1>
+ <p style="text-align: center; font-family: 'Times New Roman', sans-serif; color: #ff5c47ab;">The rating is for the performance of each player!</p>
+    <input type="text" id="player1Input" style="background-color: lightblue; margin: 10px;" placeholder="Enter Player 1 Name">
+    <input type="text" id="team1Input" style="background-color: lightgray; margin: 10px;" placeholder="Enter Player 1 Team">
+    <input type="text" id="position1Input" style="background-color: lightgreen; margin: 10px;" placeholder="Enter Player 1 Position">
+    <input type="number" id="rating1Input" style="background-color: lightgreen; margin: 10px;" placeholder="Enter Player 1 Rating" min="0" max="10">
+    <input type="text" id="player2Input" style="background-color: lightblue; margin: 10px;" placeholder="Enter Player 2 Name">
+    <input type="text" id="team2Input" style="background-color: lightgray; margin: 10px;" placeholder="Enter Player 2 Team">
+    <input type="text"id="position2Input" style="background-color: lightgreen; margin: 10px;" placeholder="Enter Player 2 Position">
+    <input type="number" id="rating2Input" style="background-color: lightgreen; margin: 10px;" placeholder="Enter Player 2 Rating" min="0" max="10">
+    <button id="addPlayerBtn" style="background-color: lightcoral; margin: 10px;">Add Matchup</button>
+    <div id="PlayerList" style="margin: 20px;"></div>
+<script>
+let players = JSON.parse(localStorage.getItem("players")) || [];
+let player1Input = document.getElementById("player1Input");
+let team1Input = document.getElementById("team1Input");
+let position1Input = document.getElementById("position1Input");
+let rating1Input = document.getElementById("rating1Input");
+let player2Input = document.getElementById("player2Input");
+let team2Input = document.getElementById("team2Input");
+let position2Input = document.getElementById("position2Input");
+let rating2Input = document.getElementById("rating2Input");
+let addPlayerBtn = document.getElementById("addPlayerBtn");
+let PlayerList = document.getElementById("PlayerList");
+function displayPlayers() {
+    PlayerList.innerHTML = "";
+    for (let i = 0; i < players.length; i++){
+        PlayerList.innerHTML += "Player 1: "+ players[i].player1 + "<br>"
+        PlayerList.innerHTML += "Team: " + players[i].team1 + "<br>";
+        PlayerList.innerHTML += "Position: " + players[i].position1 + "<br>";
+        PlayerList.innerHTML += "Rating: " + players[i].rating1 + "<br><br>";
+        PlayerList.innerHTML += "VS " + players[i].player2 + "<br><br>";
+        PlayerList.innerHTML += "Player 2: "+ players[i].player2 + "<br>"
+        PlayerList.innerHTML += "Team: " + players[i].team2 + "<br>";
+        PlayerList.innerHTML += "Position: " + players[i].position2 + "<br>";
+        PlayerList.innerHTML += "Rating: " + players[i].rating2 + "<br><br>";
+        PlayerList.innerHTML += "Winner: " + players[i].winner + " 🏆<br><br>";
+        PlayerList.innerHTML += '<button onclick="deletePlayer(' + i + ')">Delete</button><br><br>';
+    }
+}
+displayPlayers();
+addPlayerBtn.onclick = function (){
+    let winner = "";
+    if (Number(rating1Input.value) > Number(rating2Input.value)) {
+        winner = player1Input.value;
+    } else if (Number(rating2Input.value) > Number(rating1Input.value)) {
+        winner = player2Input.value;
+    } else {
+        winner = "It's a tie!";
+    }
+    players.push({
+        player1 : player1Input.value,
+        team1 : team1Input.value,
+        position1 : position1Input.value,
+        rating1 : Number(rating1Input.value),
+        player2 : player2Input.value,
+        team2 : team2Input.value,
+        position2 : position2Input.value,
+        rating2 : Number(rating2Input.value),
+        winner : winner
+    });
+    localStorage.setItem("players", JSON.stringify(players));
+    displayPlayers();
+};
+function deletePlayer(index) {
+    players.splice(index, 1);
+    displayPlayers();
+    localStorage.setItem("players", JSON.stringify(players));
+}
+</script>
+</body>
+</html>
