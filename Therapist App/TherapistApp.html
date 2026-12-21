@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">    
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>     
+</head>
+<body style="background-color: #56c1d9; font-family: Times New Roman, sans-serif; text-align: center; padding: 20px;">
+    <h1 style="text-align: center; font-family: 'Times New Roman', sans-serif; color: lab(51.98% 77.99 64.09 / 0.671);">Therapist App</h1>
+    <p style="text-align: center; font-family: 'Times New Roman', sans-serif; color: hwb(7 3% 2% / 0.671);">This app is designed to help you manage your therapy sessions and track your progress.</p>
+    <p style="text-align: center; font-family: 'Times New Roman', sans-serif; color: #f92306ab;">The rating is for your stress level (1-10):</p>
+    <select id="issuetype" style="background-color: lightblue; margin: 10px;">
+        <option value="">Select your issue type</option>
+        <option value="Family Problems">Family Problems</option>
+        <option value="Relationship Problems">Relationship Problems</option>
+        <option value="Work/School Stress">Work/School Stress</option>
+    </select>
+    <select id="moodInput" style="background-color: lightgreen; margin: 10px;">
+        <option value="">Select your current mood</option>
+        <option value="Sad">Sad</option>
+        <option value="Anxious">Anxious</option>
+        <option value="Angry">Angry</option>
+        <option value="Slightly Upset">Slightly Upset</option>
+        <option value="Frustrated">Frustrated</option>
+        <option value="Overwhelmed">Overwhelmed</option>
+        <option value="Depressed">Depressed</option>
+        <option value="Lonely">Lonely</option>
+        <option value="Neutral">Neutral</option>
+        <option value="Content">Content</option>
+        <option value="Happy">Happy</option>
+        <option value="mad">Mad</option>
+        <option value="Confused">Confused</option>
+    </select>
+    <input type="number" id="stressLevelInput" style="background-color: lightcoral; margin: 10px;" placeholder="Enter your stress level (1-10)" min="1" max="10">
+    <input type="text" id="thoughtsInput" style="background-color: lightyellow; margin: 10px;" placeholder="Enter your thoughts">
+    <button id="addSession/getadvicebtn" style="background-color: lightgray; margin: 10px;">Get Advice</button>
+    <div id="SessionList" style="margin: 20px;"></div>
+<script>
+let sessions = JSON.parse(localStorage.getItem("sessions")) || [];
+let issuetype = document.getElementById("issuetype");
+let moodInput = document.getElementById("moodInput");
+let stressLevelInput = document.getElementById("stressLevelInput");
+let thoughtsInput = document.getElementById("thoughtsInput");
+let addSessionBtn = document.getElementById("addSession/getadvicebtn");
+let SessionList = document.getElementById("SessionList");
+function displaySessions() {
+    SessionList.innerHTML = "";
+    for (let i = 0; i < sessions.length; i++){
+        SessionList.innerHTML += "<b>Issue Type: </b>" + sessions[i].issuetype + "<br>";
+        SessionList.innerHTML += "<b>Mood: </b>" + sessions[i].mood + "<br>";
+        SessionList.innerHTML += "<b>Stress Level: </b>" + sessions[i].stressLevel + "<br>";
+        SessionList.innerHTML += "<b>Thoughts: </b>" + sessions[i].thoughts + "<br>";
+        SessionList.innerHTML += "<b>Advice: </b>" + sessions[i].advice + "<br>";
+        SessionList.innerHTML += "<b>Quote: </b>" + sessions[i].quote + "<br>"; 
+        SessionList.innerHTML += "<b>Song Recommendations: </b>" + sessions[i].songs + "<br><br>";
+        SessionList.innerHTML += '<button onclick="deleteSession(' + i + ')">Delete</button><br><br>';
+    }
+}
+displaySessions();
+addSessionBtn.onclick = function (){
+    let advice = "";
+    if (issuetype.value === "Family Problems" && stressLevelInput.value > 7) {
+        advice = "It seems like you're experiencing high stress due to family issues. Consider taking some time for self-care, and then talking to your family members about your concerns.";
+    } else if (issuetype.value === "Family Problems" && stressLevelInput.value > 5 && stressLevelInput.value <= 7) {
+        advice = "Family issues can be challenging. Try to communicate openly with your family members and seek support from trusted friends. Remember, they may not always understand your perspective, but it's important to express your feelings.";
+    } else if (issuetype.value === "Family Problems" && stressLevelInput.value > 3 && stressLevelInput.value <= 5) {
+        advice = "Family issues can be stressful. Consider setting boundaries and taking time for yourself to manage your stress levels. At the end of the day, they are your family, and it's important to maintain a healthy relationship with them.";
+    } else if (issuetype.value === "Family Problems" && stressLevelInput.value <= 3) {
+        advice = "It's good that your stress level is low. However, attempts to solve this issue may include: continuing to maintain open communication with your family and seek support from trusted friends if needed.";
+    } else if (issuetype.value === "Relationship Problems" && stressLevelInput.value > 7) {
+        advice = "High stress in relationships can be challenging. Consider taking a break to reflect on your feelings and seek guidance from trusted friends or a family member. Remember, it's important to prioritize your well-being, and being transparent about your feelings can help in resolving conflicts. Also, time always heals, so be patient with yourself and your partner/lover.";
+    } else if (issuetype.value === "Relationship Problems" && stressLevelInput.value > 5 && stressLevelInput.value <= 7) {
+        advice = "Relationship issues can be stressful. Try to communicate openly with your partner and seek support from trusted friends. Remember, it's okay to take time for yourself to manage your stress levels.";
+    } else if (issuetype.value === "Relationship Problems" && stressLevelInput.value > 3 && stressLevelInput.value <= 5) {
+        advice = "Relationships can be challenging. Consider setting boundaries and taking time for yourself to manage your stress levels. It is okay to cry and let your emotions out, but also remember to communicate openly with your partner/lover and seek support from trusted friends.";      
+    } else if (issuetype.value === "Relationship Problems" && stressLevelInput.value <= 3) {
+        advice = "It is good that your stress level is low. Focus on effective communication and understanding each other's perspectives. Remember, healthy relationships require effort from both parties. Consider seeking guidance from your trusted friends or a family member.";
+    } else if (issuetype.value === "Work/School Stress" && stressLevelInput.value > 7) {
+        advice = "High stress at work or school can impact your well-being. Consider taking frequent breaks, prioritizing self-care, and seeking support from colleagues or classmates. Remember, it's important to manage your stress levels to maintain your overall health.";
+    } else if (issuetype.value === "Work/School Stress" && stressLevelInput.value <= 7 && stressLevelInput.value > 5) {  
+        advice = "Take breaks, prioritize tasks, and practice stress management techniques. At the end of the day, it's important to manage your stress levels to maintain your overall health.";
+    } else if (issuetype.value === "Work/School Stress" && stressLevelInput.value <= 5 && stressLevelInput.value > 3) {
+        advice = "It's good that your stress level is moderate. Continue to manage your time effectively and seek support when needed. Remember, it's important to maintain a healthy work-life balance.";
+    } else if (issuetype.value === "Work/School Stress" && stressLevelInput.value <= 3) { 
+        advice = "It's great that your stress level is low. Keep up the good work and continue to maintain a healthy work-life balance. However, also remember to take breaks and practice self-care to prevent burnout in the future.";
+    } else {
+        advice = "Please select a valid issue type.";
+    } 
+    alert("Advice: " + advice);
+    let quotes = "";
+    if (issuetype.value === "Family Problems" && stressLevelInput.value > 7) {
+        quotes = "“The best way to cheer yourself up is to try to cheer somebody else up.” – Mark Twain";
+    } else if (issuetype.value === "Family Problems" && stressLevelInput.value > 5 && stressLevelInput.value <= 7) {
+        quotes = "“You don’t have to control your thoughts. You just have to stop letting them control you.” – Dan Millman";
+    } else if (issuetype.value === "Family Problems" && stressLevelInput.value > 3 && stressLevelInput.value <= 5) {
+        quotes = "“You are not a drop in the ocean. You are the entire ocean in a drop.” – Rumi";
+    } else if (issuetype.value === "Family Problems" && stressLevelInput.value <= 3) {
+        quotes = "“Love recognizes no barriers. — Maya Angelou”";
+    } else if (issuetype.value === "Relationship Problems" && stressLevelInput.value > 7) {
+        quotes = "“The best way to find yourself is to lose yourself in the service of others.” – Mahatma Gandhi";
+    } else if (issuetype.value === "Relationship Problems" && stressLevelInput.value > 5 && stressLevelInput.value <= 7) {
+        quotes = "“Never make someone a priority. If they only make you an option.” – Maya Angelou";
+    } else if (issuetype.value === "Relationship Problems" && stressLevelInput.value > 3 && stressLevelInput.value <= 5) {
+        quotes = "“The best way to predict the future is to create it.” – Abraham Lincoln";
+    } else if (issuetype.value === "Relationship Problems" && stressLevelInput.value <= 3) {
+        quotes = "“No one can make you feel inferior.” – Eleanor Roosevelt";
+    } else if (issuetype.value === "Work/School Stress" && stressLevelInput.value > 7) {
+        quotes = "“It always seems impossible until it’s done.” – Nelson Mandela";
+    } else if (issuetype.value === "Work/School Stress" && stressLevelInput.value <= 7 && stressLevelInput.value > 5) {  
+        quotes = "“The only way to do great work is to love what you do.” – Steve Jobs";
+    } else if (issuetype.value === "Work/School Stress" && stressLevelInput.value <= 5 && stressLevelInput.value > 3) {
+        quotes = "“Success is not final, failure is not fatal: It is the courage to continue that counts.” – Winston Churchill";
+    } else if (issuetype.value === "Work/School Stress" && stressLevelInput.value <= 3) { 
+        quotes = "“The only limit to our realization of tomorrow will be our doubts of today.” – Franklin D. Roosevelt";
+    } else {
+        quotes = "Please select a valid issue type.";
+    }
+    alert("Quote: " + quotes);
+    let songs = "";
+    if (issuetype.value === "Family Problems") {
+        songs = "“Family Affair” by Mary J. Blige" + " or “We Are Family” by Sister Sledgeor" + " or “Family Business” by Kanye West" + " or “03 Adolescence” by J. Cole" + " or “Family Ties” by Baby Keem ft. Kendrick Lamar"
+    } else if (issuetype.value === "Relationship Problems") {
+        songs = "“We Belong Together” by Mariah Carey" + " or “Lucid Dreams” by Juice WRLD" + " or “LOVE” by Kendrick Lamar" + " or “The Way Life Goes” by Lil Uzi Vert" + " or “Stay” by The Kid LAROI ft. Justin Bieber" + " or “Passionfruit” by Drake" + " or “Lonely” by Akon" + " or “Someone You Loved” by Lewis Capaldi" + " or “Creep” by Radiohead" + " or “Love Yourz” by J. Cole";
+    } else if (issuetype.value === "Work/School Stress") {
+        songs = "“Work” by Rihanna ft. Drake" + " or “Workin’ Me” by Quavo" + " or “Workin’ Day and Night” by Michael Jackson" + " or “Workin’ It” by 50 Cent"
+    } else {
+        songs = "Please select a valid issue type.";
+    }
+    alert("Song Recommendations: " + songs);
+    sessions.push({
+        issuetype : issuetype.value,
+        mood : moodInput.value,
+        stressLevel : Number(stressLevelInput.value),
+        thoughts : thoughtsInput.value,
+        advice : advice,
+        quote : quotes,
+        songs : songs
+    });
+    localStorage.setItem("sessions", JSON.stringify(sessions));
+    displaySessions();
+}
+function deleteSession(index) {
+    sessions.splice(index, 1);
+    displaySessions();
+    localStorage.setItem("sessions", JSON.stringify(sessions));
+}
+</script>
+</body>
+</html> 
