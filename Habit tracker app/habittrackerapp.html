@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <h1 id="title">Habit Tracker </h1>
+    <input type="text" id="habitInput" placeholder="Enter a habit">
+    <button id="addHabitBtn">Add Habit</button>
+    <div id="habitList">
+    </div>
+</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    </head>
+    <body style="background-color:#ADD8E6; font-family: Times New Roman, sans-serif;">
+    </body>
+    <script>
+      let habits = [];
+      let habitInput = document.getElementById("habitInput");
+      let addHabitBtn = document.getElementById("addHabitBtn");
+      let habitList = document.getElementById("habitList");
+      addHabitBtn.onclick = function (){
+       habits.push({
+        name: habitInput.value,
+        count: 0,
+        goal: 5,
+        streak: 0
+       });
+        habitList.innerHTML = habitInput.value;
+        habitList.innerHTML = "";
+        for (let i = 0; i < habits.length; i++){
+          if (habits[i].name === "water"){
+            habitList.innerHTML += "<br>" + habits[i].name + "- Hydration!";
+            habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+            habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+            habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+          } else if (habits[i].name === "exercise"){
+            habitList.innerHTML += "<br>" + habits[i].name + "Good Exercise, I see them muscles";
+            habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+            habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+            habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+          } else if (habits[i].name === "read"){
+            habitList.innerHTML += "<br>" + habits[i].name + "- Reading is great, keep it up!";
+            habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+            habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+            habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;  
+          } else {
+            habitList.innerHTML += "<br>" + habits[i].name;
+            habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+            habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+            habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+          }
+        }
+      }
+      function deleteHabit(index) {
+        habits.splice(index, 1);
+        habitList.innerHTML = "";
+        for (let i = 0; i < habits.length; i++){
+          if (habits[i].name === "water"){
+            habitList.innerHTML += "<br>" + habits[i].name + "- Hydration!";
+            habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+            habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+            habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+          } else if (habits[i].name === "exercise"){   
+            habitList.innerHTML += "<br>" + habits[i].name + "Good Exercise, I see them muscles";
+            habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+            habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+            habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+            
+          } else if (habits[i].name === "read"){
+            habitList.innerHTML += "<br>" + habits[i].name + "- Reading is great, keep it up!";
+            habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+            habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+            habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+           
+          } else {
+            habitList.innerHTML += "<br>" + habits[i].name;
+            habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+            habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+            habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+          }
+        }
+      }
+        function addProgress(index) {
+          let habit = habits[index];
+          if (habit.count < habit.goal) {
+            habit.count++;
+          }
+          if (habit.count === habit.goal) {
+            habit.streak++;
+            alert("Congratulations! You have completed your goal for " + habit.name);
+          }
+          habitList.innerHTML = "";
+          for (let i = 0; i < habits.length; i++){
+            if (habits[i].name === "water"){
+              habitList.innerHTML += "<br>" + habits[i].name + "- Hydration!";
+              habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+              habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+              habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+            } else if (habits[i].name === "exercise"){
+              habitList.innerHTML += "<br>" + habits[i].name + "Good Exercise, I see them muscles";
+              habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+              habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+             habitList.innerHTML  += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+            } else if (habits[i].name === "read"){
+              habitList.innerHTML += "<br>" + habits[i].name + "- Reading is great, keep it up!";
+              habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+              habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+              habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+            } else {
+              habitList.innerHTML += "<br>" + habits[i].name;
+              habitList.innerHTML += '<button onclick="deleteHabit(' + i + ')">Delete</button>';
+              habitList.innerHTML += '<button onclick="addProgress(' + i + ')">Add Progress</button>';
+              habitList.innerHTML += "<br> Progress: " + habits[i].count + "/" + habits[i].goal + " Streak: " + habits[i].streak;
+            }
+        }
+        
+      } 
+        
+    </script>
+</html>
