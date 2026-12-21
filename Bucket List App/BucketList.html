@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body background style="background-color: #f8ffcb; font-family: Times New Roman, sans-serif; text-align: center; padding: 20px;">
+    <h1 style="text-align: center; font-family: 'Times New Roman', sans-serif; color: #ff5c47ab;">Bucket List</h1>
+    <p style="text-align: center; font-family: 'Times New Roman', sans-serif; color: #ff5c47ab;">The rating is for the difficulty of achieving each goal!</p1>
+    <input type="text" id="GoalInput" style="background-color: lightblue; margin: 10px;" placeholder="Enter Goal">
+    <input type="text" id="CategoryInput" style="background-color: lightgreen; margin: 10px;" placeholder="Enter Category">
+    <input type="number" id="DifficultyInput" style="background-color: lightgray; margin: 10px;" placeholder="Enter Difficulty" min="1" max="10">
+    <input type="text" id="TargetyearInput" style="background-color: lightyellow; margin: 10px;" placeholder="Enter Target Year">
+    <button id="addGoalBtn" style="background-color: lightcoral; margin: 10px;">Add Goal</button>
+    <div id="GoalList" style="margin: 20px;"></div>
+</body>
+<script>
+let goals = JSON.parse(localStorage.getItem("goals")) || [];
+let GoalInput = document.getElementById("GoalInput");   
+let CategoryInput = document.getElementById("CategoryInput");
+let DifficultyInput = document.getElementById("DifficultyInput");
+let TargetyearInput = document.getElementById("TargetyearInput");
+let addGoalBtn = document.getElementById("addGoalBtn");
+let GoalList = document.getElementById("GoalList");
+function displayGoals() {
+    GoalList.innerHTML = "";
+    for (let i = 0; i < goals.length; i++){
+        GoalList.innerHTML += "Goal: "+ goals[i].goal + "<br>"
+        GoalList.innerHTML += "Category: " + goals[i].category + "<br>";
+        GoalList.innerHTML += "Difficulty: " + goals[i].difficulty + "<br>";
+        GoalList.innerHTML += "Target Year: " + goals[i].targetYear + "<br><br>";
+        if (goals[i].completed) {
+        GoalList.innerHTML += "Status: Completed! ✅<br><br>";
+        } else {
+        GoalList.innerHTML += "Status: Not Completed ❌<br><br>";
+        }
+        GoalList.innerHTML += '<button onclick="deleteGoal(' + i + ')">Delete</button><br><br>';
+        GoalList.innerHTML += '<button onclick="markAsCompleted(' + i + ')">Mark as Completed</button><br><br><br>';
+    }
+}
+displayGoals();
+addGoalBtn.onclick = function (){
+    goals.push({
+        goal : GoalInput.value,
+        category : CategoryInput.value,
+        difficulty : Number(DifficultyInput.value),
+        targetYear : TargetyearInput.value,
+        completed : false
+    });
+    localStorage.setItem("goals", JSON.stringify(goals));
+    displayGoals();
+}
+function deleteGoal(index) {
+    goals.splice(index, 1);
+    localStorage.setItem("goals", JSON.stringify(goals));
+    displayGoals();
+}
+function markAsCompleted(index) {
+    goals[index].completed = true;
+    localStorage.setItem("goals", JSON.stringify(goals));
+    displayGoals();
+}
+</script>
+</html>
