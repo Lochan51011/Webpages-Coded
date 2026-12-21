@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">   
+    <head>
+    </head>
+    <body style="background-color: #90EE90; font-family: Times New Roman, sans-serif; text-align: center; padding: 20px;">
+        <h1 id="title">Food Tracker</h1>
+        <input type="text" id="foodInput" placeholder="Enter a food item">
+        <input type="number" id="ratingInput" placeholder="Enter rating" min="1" max="10">
+        <button id="addFoodBtn">Add Food</button>
+        <div id="foodList">
+        </div>
+        <div id="ratingList">
+    </body>
+    <script>
+        let foods = JSON.parse(localStorage.getItem("foods")) || [];
+        let foodInput = document.getElementById("foodInput");
+        let ratingInput = document.getElementById("ratingInput");
+        let addFoodBtn = document.getElementById("addFoodBtn");
+        let foodList = document.getElementById("foodList");
+        let ratingList = document.getElementById("ratingList");
+        function displayFoods() {
+            foodList.innerHTML = "";
+            for (let i = 0; i < foods.length; i++){
+                foodList.innerHTML += "<br>" + foods[i].name + " - Rating: " + foods[i].rating;
+                foodList.innerHTML += '<button onclick="deleteFood(' + i + ')">Delete</button>';
+            }
+        }
+        displayFoods();
+        addFoodBtn.onclick = function (){
+            foods.push({
+                name: foodInput.value,
+                rating: ratingInput.value
+            });
+            localStorage.setItem("foods", JSON.stringify(foods));
+        displayFoods();
+            }
+        function deleteFood(index) {
+            foods.splice(index, 1);
+            localStorage.setItem("foods", JSON.stringify(foods));
+            foodList.innerHTML = "";
+            displayFoods();
+            
+        }
+        displayFoods();
+    </script>
+           
