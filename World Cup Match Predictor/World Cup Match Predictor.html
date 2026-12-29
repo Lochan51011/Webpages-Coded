@@ -1,0 +1,58 @@
+<!DOCTYPE HTML>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>World Cup Match Predictor</title>
+    </head>
+    <body style="background-color: #FFCCCB; font-family: Times New Roman, sans-serif; text-align: center; padding: 20px;">
+        <h1 id="title">World Cup Match Predictor</h1>
+        <input type="text" id="team1Input" style="background-color: lightgoldenrodyellow" placeholder="Enter Team 1">
+        <input type="text" id="team2Input" style="background-color: lightskyblue" placeholder="Enter Team 2">
+        <input type="number" id="team1goalInput" style="background-color: lightgray" placeholder="Enter Team 1 Goals" min="1" max="10">
+        <input type="number" id="team2goalInput" style="background-color: lightseagreen" placeholder="Enter Team 2 Goals" min="1" max="10">
+        <button id="predictBtn" style="background-color: lightcoral">Add Prediction</button>
+        <div id="PredictionList"></div>
+    </body>
+    <script> 
+    let predictions = JSON.parse(localStorage.getItem("predictions")) || [];
+    let team1Input = document.getElementById("team1Input");
+    let team2Input = document.getElementById("team2Input");
+    let team1goalInput = document.getElementById("team1goalInput");
+    let team2goalInput = document.getElementById("team2goalInput");
+    let predictBtn = document.getElementById("predictBtn");
+    let PredictionList = document.getElementById("PredictionList");
+    function displayPredictions() {
+        PredictionList.innerHTML = "";
+        for (let i = 0; i < predictions.length; i++){
+            PredictionList.innerHTML += "<br>" + predictions[i].team1 + " vs " + predictions[i].team2 + " - " + predictions[i].team1Goals + ":" + predictions[i].team2Goals + " - Winner: " + predictions[i].winner + " 🏆";
+            PredictionList.innerHTML += '<button onclick="deletePrediction(' + i + ')">Delete</button>';
+        }
+    }
+    displayPredictions();
+    predictBtn.onclick = function (){
+        let winner = "";
+        if (Number(team1goalInput.value) > Number(team2goalInput.value)) {
+            winner = team1Input.value;
+        } else if (Number(team2goalInput.value) > Number(team1goalInput.value)) {
+            winner = team2Input.value;
+        } else {
+            winner = "Draw-Both teams are top-notch!";
+        }
+        predictions.push({
+            team1 : team1Input.value,
+            team2 : team2Input.value,
+            team1Goals : Number(team1goalInput.value),
+            team2Goals : Number(team2goalInput.value),
+            winner : winner
+        });
+        localStorage.setItem("predictions", JSON.stringify(predictions));
+        displayPredictions();
+    }
+    function deletePrediction(index) {
+        predictions.splice(index, 1);
+        localStorage.setItem("predictions", JSON.stringify(predictions));
+        displayPredictions();
+    }
+    </script>
+    </html> 
