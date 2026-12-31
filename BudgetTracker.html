@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Tracker</title>
+    <link rel="stylesheet" href="BudgetTracker.css">
+</head>
+<body>
+    <header>
+        <h1 class="headings">Budget Tracker</h1>
+    </header>
+    <main>
+        <div class="container">
+            <form id="budget-form">
+                <select id="description" class="form-control" placeholder="Description" required>
+                    <option value="Food">Food</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Insurance">Insurance</option>
+                    <option value="Other">Other</option>
+                    <!-- when using js, add an option to describe the "other" category -->
+                    <!-- the goal of this is to allow users to choose one and then describe it and then put it into the category -->
+                </select>
+                <input type="text" id="other-description" class="form-control" placeholder="Describe expense" hidden>
+                <input type="number" id="amount" class="form-control" placeholder="Amount" min="0.01" step="0.01" required>
+                <input type="number" id="budget" class="form-control" placeholder="Budget" min="0" step="0.01" required>
+                <button id="add-expense" class="button" type="submit">Add Expense</button>
+            </form>
+        </div>
+        <div class="list expenses-list">
+            <h2 class="headings">Expenses</h2>
+            <!--this is here for whatever they select, it allows the user to check whichever one they want off-->
+            <ol id="expenses"></ol>
+        </div>
+        <div class="list">
+            <h2 class="headings">Total Expenses: $<span id="total">0.00</span></h2>
+        </div>
+        <div class="list">
+            <h2 class="headings">Remaining Budget: $<span id="remaining">0.00</span></h2>
+        </div>
+        <div class="list category-totals">
+            <h2 class="headings">Category Totals</h2>
+            <ul>
+                <li>Food: $<span id="food-total">0.00</span></li>
+                <li>Shopping: $<span id="shopping-total">0.00</span></li>
+                <li>Insurance: $<span id="insurance-total">0.00</span></li>
+                <li>Other: $<span id="other-total">0.00</span></li>
+            </ul>
+        </div>
+    </main>
+    <script>      
+const budgetForm = document.getElementById('budget-form');
+const descriptionInput = document.getElementById('description');
+const amountInput = document.getElementById('amount');
+const budgetInput = document.getElementById('budget');
+const otherDescriptionInput = document.getElementById('other-description');
+const expensesList = document.getElementById('expenses');
+const totalDisplay = document.getElementById('total');
+const remainingDisplay = document.getElementById('remaining');
+
+const categoryDisplays = {
+    Food: document.getElementById('food-total'),
+    Shopping: document.getElementById('shopping-total'),
+    Insurance: document.getElementById('insurance-total'),
+    Other: document.getElementById('other-total')
+};
+let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+let budget = Number(localStorage.getItem('budget')) || 0;
+
+const categoryTotals = {
+    Food: 0,
+    Shopping: 0,
+    Insurance: 0,
+    Other: 0
+};
+
+function saveData() {
+    localStorage.setItem('expenses', JSON.stringify(expenses));
+    localStorage.setItem('budget', budget);
+}
+
+
+function updateTotals() {
+
+    let totalExpenses = 0;
+
+   
+    Object.keys(categoryTotals).forEach(function(category) {
+        categoryTotals[category] = 0;
+    });
+
+   
+    expenses.forEach(function(expense) {
+        totalExpenses += expense.amount;
+        categoryTotals[expense.category] += expense.amount;
+    });
+
+    const remainingBudget = budget - totalExpenses;
+
+    totalDisplay.textContent = totalExpenses.toFixed(2);
+    remainingDisplay.textContent = remainingBudget.toFixed(2);
+    
+    Object.keys(categoryTotals).forEach(function(category) {
+        categoryDisplays[category].textContent =
+            categoryTotals[category].toFixed(2);
+    });
+}
+
+
+function displayExpenses() {
+
+    expensesList.innerHTML = '';
+
+    expenses.forEach(function(expense, index) {
+
+        const expenseItem = document.createElement('li');
+        expenseItem.className = 'expense-item';
+
+        const expenseDescription = expense.category === 'Other'
+            ? `Other - ${expense.customDescription}`
+            : expense.category;
+
+        const expenseText = document.createElement('span');
+
+        expenseText.textContent =
+            `${expenseDescription}: $${expense.amount.toFixed(2)}`;
+
+        const deleteButton = document.createElement('button');
+
+        deleteButton.type = 'button';
+        deleteButton.className = 'delete-button';
+        deleteButton.textContent = 'Delete';
+
+        deleteButton.addEventListener('click', function() {
+
+            expenses.splice(index, 1);
+
+            saveData();
+            displayExpenses();
+            updateTotals();
+
+        });
+
+        expenseItem.append(expenseText, deleteButton);
+        expensesList.appendChild(expenseItem);
+
+    });
+}
+
+
+budgetInput.value = budget > 0 ? budget : '';
+
+budgetInput.addEventListener('change', function() {
+
+    const newBudget = parseFloat(budgetInput.value);
+
+    if (isNaN(newBudget) || newBudget < 0) {
+        alert('Please enter a valid budget.');
+        budgetInput.value = budget;
+        return;
+    }
+
+    const totalExpenses = expenses.reduce(function(total, expense) {
+        return total + expense.amount;
+    }, 0);
+
+    if (newBudget < totalExpenses) {
+        alert('Your new budget cannot be lower than your current expenses.');
+        budgetInput.value = budget;
+        return;
+    }
+
+    budget = newBudget;
+
+    saveData();
+    updateTotals();
+
+});
+
+
+descriptionInput.addEventListener('change', function() {
+
+    const isOther = descriptionInput.value === 'Other';
+
+    otherDescriptionInput.hidden = !isOther;
+    otherDescriptionInput.required = isOther;
+
+    if (isOther) {
+        otherDescriptionInput.focus();
+    }
+
+});
+
+
+budgetForm.addEventListener('submit', function(event) {
+
+    event.preventDefault();
+
+    const description = descriptionInput.value;
+    const otherDescription = otherDescriptionInput.value.trim();
+    const amount = parseFloat(amountInput.value);
+
+    budget = parseFloat(budgetInput.value);
+
+    if (description === 'Other' && otherDescription === '') {
+        alert('Please describe your other expense.');
+        otherDescriptionInput.focus();
+        return;
+    }
+
+    if (isNaN(budget) || budget < 0) {
+        alert('Please enter a valid budget.');
+        budgetInput.focus();
+        return;
+    }
+
+    if (isNaN(amount) || amount <= 0) {
+        alert('Please enter a valid expense amount.');
+        amountInput.focus();
+        return;
+    }
+
+    const currentTotal = expenses.reduce(function(total, expense) {
+        return total + expense.amount;
+    }, 0);
+
+    if (amount > budget - currentTotal) {
+        alert('This expense exceeds your remaining budget.');
+        amountInput.focus();
+        return;
+    }
+
+    
+    const newExpense = {
+        category: description,
+        customDescription: description === 'Other' ? otherDescription : '',
+        amount: amount
+    };
+
+    expenses.push(newExpense);
+
+    saveData();
+    displayExpenses();
+    updateTotals();
+
+ 
+    descriptionInput.value = 'Food';
+    otherDescriptionInput.value = '';
+    otherDescriptionInput.hidden = true;
+    otherDescriptionInput.required = false;
+
+    amountInput.value = '';
+    amountInput.focus();
+
+});
+
+
+displayExpenses();
+updateTotals();
+    </script>
+</body>
+</html>
